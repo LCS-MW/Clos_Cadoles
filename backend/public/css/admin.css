@@ -1,0 +1,36 @@
+:root {
+    color-scheme: light !important;
+}
+
+.table thead th {
+    background-color: #f5f0e6 !important;
+    color: #1c1917 !important;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+}
+
+:root {
+    --body-bg: #fdfbf7 !important;
+    --text-color: #1c1917 !important;
+    --primary-color: #d4af37 !important;
+}
+
+body,
+.content-wrapper,
+.main-header,
+.content-sidebar {
+    background-color: #fdfbf7 !important;
+    color: #1c1917 !important;
+}
+
+.main-sidebar {
+    background-color: #1c1917 !important; /* On garde le menu noir pour le chic */
+}
+
+/* Amélioration de la lisibilité des cartes */
+.content-panel {
+    background-color: #ffffff !important;
+    border: 1px solid #e5e1da !important;
+    border-radius: 4px !important;
+}

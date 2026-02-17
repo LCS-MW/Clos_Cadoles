@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  # --- Base de données (PostgreSQL) ---
+  database:
+    image: postgres:16-alpine
+    container_name: resto_database
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: restaurant_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # --- Backend PHP (Symfony) ---
+  backend:
+    build:
+      context: ./docker/php
+    container_name: resto_backend
+    volumes:
+      - ./backend:/var/www/backend
+    depends_on:
+      - database
+
+  # --- Serveur Web (Nginx pour Symfony) ---
+  nginx:
+    image: nginx:alpine
+    container_name: resto_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/backend
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+
+  # --- Frontend (Next.js) ---
+  frontend:
+    image: node:20-alpine
+    container_name: resto_frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "3000:3000"
+    command: npm run dev
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
