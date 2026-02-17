@@ -1,0 +1,31 @@
+# --- Système & Global ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Backend (Symfony) ---
+backend/.env.local
+backend/.env.development.local
+backend/.env.test.local
+backend/.env.production.local
+backend/var/
+backend/vendor/
+backend/public/bundles/
+backend/public/images/plats/*
+!backend/public/images/plats/.gitkeep
+backend/config/secrets/*.php
+
+# --- Frontend (Next.js) ---
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel
+
+# --- Docker ---
+.env
