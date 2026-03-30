@@ -1,4 +1,3 @@
-// frontend/app/components/PlatModal.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -15,13 +14,12 @@ interface PlatModalProps {
   onClose: () => void;
 }
 
-export default function PlatModal({ plat, onClose }: PlatModalProps) {
+export default function PlatModal({ plat, lang, onClose }: PlatModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     document.body.style.overflow = "hidden";
     return () => {
@@ -74,7 +72,7 @@ export default function PlatModal({ plat, onClose }: PlatModalProps) {
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/80 backdrop-blur-md p-4 md:p-8 cursor-pointer"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-stone-900/80 backdrop-blur-md p-4 md:p-8 cursor-pointer"
     >
       <div
         ref={modalRef}
@@ -156,7 +154,6 @@ export default function PlatModal({ plat, onClose }: PlatModalProps) {
           >
             Fermer
           </button>
-          {/* Le bouton primaire utilise la client pour signaler l'action prioritaire et guider l'utilisateur dans son parcours. Son rôle est de créer un point important immédiat afin de faciliter la compréhension de la tâche principale. */}
         </div>
       </div>
     </div>,
