@@ -16,9 +16,8 @@ interface BackendPlat {
   vues?: number;
 }
 
-const SERVER_URL =
-  process.env.INTERNAL_API_URL || "http://host.docker.internal:8000";
-const PUBLIC_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const SERVER_URL = process.env.INTERNAL_API_URL;
+const PUBLIC_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const mapCategory = (backendCat: string): string => {
   if (!backendCat) return "Autre";

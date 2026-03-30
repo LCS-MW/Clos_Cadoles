@@ -3,7 +3,6 @@
 import { useRef, useState, useEffect, useMemo } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-// Importe ton dictionnaire et ton type Locale ici
 import { dict, Locale } from "../lib/dictionaries";
 
 interface BottomNavProps {
@@ -13,11 +12,8 @@ interface BottomNavProps {
 export default function BottomNav({ lang }: BottomNavProps) {
   const navRef = useRef<HTMLElement>(null);
   const [activeTab, setActiveTab] = useState("entrees");
-
-  // On récupère les traductions
   const t = dict[lang] || dict.fr;
 
-  // On déplace links ici pour utiliser les traductions 't'
   const links = useMemo(
     () => [
       { id: "entrees", label: t.navEntrees || "Entrées", href: "#entrees" },
@@ -29,6 +25,7 @@ export default function BottomNav({ lang }: BottomNavProps) {
 
   const isManualScrolling = useRef(false);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+  const itemsRef = useRef<{ [key: string]: HTMLAnchorElement | null }>({});
 
   const [indicatorStyle, setIndicatorStyle] = useState({
     left: 0,
@@ -36,8 +33,7 @@ export default function BottomNav({ lang }: BottomNavProps) {
     opacity: 0,
   });
 
-  const itemsRef = useRef<{ [key: string]: HTMLAnchorElement | null }>({});
-
+  // Animation d'entrée GSAP
   useGSAP(
     () => {
       gsap.from(navRef.current, {
@@ -51,10 +47,10 @@ export default function BottomNav({ lang }: BottomNavProps) {
     { scope: navRef },
   );
 
+  // Scroll Spy
   useEffect(() => {
     const handleScroll = () => {
       if (isManualScrolling.current) return;
-
       const sections = links.map((link) => document.getElementById(link.id));
       const scrollPosition = window.scrollY + window.innerHeight * 0.4;
 
@@ -62,20 +58,18 @@ export default function BottomNav({ lang }: BottomNavProps) {
         if (section) {
           const top = section.offsetTop;
           const height = section.offsetHeight;
-
           if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveTab((prev) => (prev !== section.id ? section.id : prev));
+            setActiveTab(section.id);
             break;
           }
         }
       }
     };
-
     window.addEventListener("scroll", handleScroll);
-    setTimeout(handleScroll, 100);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [links]); // Ajout de links en dépendance ici
+  }, [links]);
 
+  // CRITIQUE : Mise à jour de l'indicateur au changement d'onglet OU de langue
   useEffect(() => {
     const updateIndicator = () => {
       const currentTab = itemsRef.current[activeTab];
@@ -88,18 +82,20 @@ export default function BottomNav({ lang }: BottomNavProps) {
       }
     };
 
-    updateIndicator();
+    // On attend un petit peu que le DOM soit traduit pour calculer la nouvelle largeur
+    const timer = setTimeout(updateIndicator, 50);
     window.addEventListener("resize", updateIndicator);
-    return () => window.removeEventListener("resize", updateIndicator);
-  }, [activeTab]);
+    return () => {
+      window.removeEventListener("resize", updateIndicator);
+      clearTimeout(timer);
+    };
+  }, [activeTab, lang]); // On ajoute lang ici !
 
   const handleNavClick = (e: React.MouseEvent, id: string, href: string) => {
     e.preventDefault();
     isManualScrolling.current = true;
     setActiveTab(id);
-
     document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
     scrollTimeout.current = setTimeout(() => {
       isManualScrolling.current = false;
@@ -107,10 +103,11 @@ export default function BottomNav({ lang }: BottomNavProps) {
   };
 
   return (
-    <div className="fixed bottom-8 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+    // On s'assure que rien ne bloque le 'fixed'
+    <div className="fixed bottom-8 left-0 right-0 z-[999] flex justify-center px-4 pointer-events-none">
       <nav
         ref={navRef}
-        className="pointer-events-auto relative bg-[#FDFBF7]/85 backdrop-blur-xl border border-stone-200/50 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-full px-1 flex items-center overflow-hidden"
+        className="pointer-events-auto relative bg-[#FDFBF7]/85 backdrop-blur-xl border border-stone-200/50 shadow-2xl rounded-full px-1 flex items-center overflow-hidden"
       >
         <div
           className="absolute bottom-0 h-[3px] bg-gold rounded-t-sm transition-all duration-500 cubic-bezier(0.23, 1, 0.32, 1)"
@@ -129,14 +126,9 @@ export default function BottomNav({ lang }: BottomNavProps) {
               itemsRef.current[link.id] = el;
             }}
             onClick={(e) => handleNavClick(e, link.id, link.href)}
-            className={`
-              relative z-10 px-5 py-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-500 cursor-pointer
-              ${
-                activeTab === link.id
-                  ? "text-ink"
-                  : "text-stone-400 hover:text-stone-600"
-              }
-            `}
+            className={`relative z-10 px-5 py-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-500 ${
+              activeTab === link.id ? "text-ink" : "text-stone-400"
+            }`}
           >
             {link.label}
           </a>
