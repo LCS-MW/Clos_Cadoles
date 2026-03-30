@@ -16,8 +16,10 @@ interface BackendPlat {
   vues?: number;
 }
 
-const SERVER_URL = process.env.INTERNAL_API_URL;
-const PUBLIC_URL = process.env.NEXT_PUBLIC_API_URL;
+const SERVER_URL =
+  process.env.INTERNAL_API_URL || "https://clos.mmi24b11.mmi-troyes.fr";
+const PUBLIC_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://clos.mmi24b11.mmi-troyes.fr";
 
 const mapCategory = (backendCat: string): string => {
   if (!backendCat) return "Autre";
@@ -44,51 +46,43 @@ export const getMenuFromApi = async (
   }
 
   const data = await res.json();
-  let rawPlats: BackendPlat[] = [];
-
-  if (data["hydra:member"]) {
-    rawPlats = data["hydra:member"];
-  } else if (data.member) {
-    rawPlats = data.member;
-  } else if (Array.isArray(data)) {
-    rawPlats = data;
-  } else {
-    return [];
-  }
+  const rawPlats: BackendPlat[] =
+    data["hydra:member"] || data.member || (Array.isArray(data) ? data : []);
 
   return rawPlats
     .filter((item: BackendPlat) => item.isVisible === true)
-    .map((item: BackendPlat) => ({
-      id: item.id.toString(),
-      category: mapCategory(item.category),
-      nom: item.nom,
-      prix: item.prix,
-      description: item.description,
-      descriptionDetaillee: item.descriptionDetaillee || item.description,
-      image: item.imageUrl ? `${PUBLIC_URL}${item.imageUrl}` : "",
-      image2: item.image2Url ? `${PUBLIC_URL}${item.image2Url}` : "",
-      image3: item.image3Url ? `${PUBLIC_URL}${item.image3Url}` : "",
-      allergenes: item.allergenes || [],
-      type: item.type || "all",
-      vues: item.vues || 0,
-    }));
+    .map((item: BackendPlat) => {
+      const baseUrl = PUBLIC_URL.replace(/\/$/, "");
+
+      return {
+        id: item.id.toString(),
+        category: mapCategory(item.category),
+        nom: item.nom,
+        prix: item.prix,
+        description: item.description,
+        descriptionDetaillee: item.descriptionDetaillee || item.description,
+        image: item.imageUrl ? `${baseUrl}${item.imageUrl}` : "",
+        image2: item.image2Url ? `${baseUrl}${item.image2Url}` : "",
+        image3: item.image3Url ? `${baseUrl}${item.image3Url}` : "",
+        allergenes: item.allergenes || [],
+        type: item.type || "all",
+        vues: item.vues || 0,
+      };
+    });
 };
 
 export const trackPlatView = async (id: string) => {
   try {
     const numericId = id.toString().replace(/\D/g, "");
+    const baseUrl = PUBLIC_URL.replace(/\/$/, "");
 
-    const response = await fetch(`${PUBLIC_URL}/api/plats/${numericId}/view`, {
+    await fetch(`${baseUrl}/api/plats/${numericId}/view`, {
       method: "POST",
       headers: {
         Accept: "application/json",
       },
     });
-
-    if (!response.ok) {
-      console.error(`Erreur Tracking - Statut: ${response.status}`);
-    }
   } catch (error) {
-    console.error("Erreur réseau lors du tracking :", error);
+    console.error("Erreur tracking :", error);
   }
 };
