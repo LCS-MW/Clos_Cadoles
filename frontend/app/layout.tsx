@@ -1,10 +1,9 @@
-// frontend/app/[lang]/layout.tsx
+// frontend/app/layout.tsx
 import type { Metadata } from "next";
 import { Playfair_Display, Lato } from "next/font/google";
 import "./globals.css";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import BottomNav from "./components/BottomNav";
-import { Locale } from "./lib/dictionaries"; // Vérifie le chemin
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -24,15 +23,19 @@ export const metadata: Metadata = {
   description: "Cuisine d'exception",
 };
 
-// On définit une interface propre
+// Next.js 15 attend une Promise pour les params
 interface LayoutProps {
   children: React.ReactNode;
-  params: { lang: Locale };
+  params: Promise<{ lang?: string }>;
 }
 
-export default function RootLayout({ children, params }: LayoutProps) {
-  // On s'assure d'avoir une langue par défaut si params.lang est absent
-  const lang = params?.lang || "fr";
+export default async function RootLayout(props: LayoutProps) {
+  // ON ATTEND LES PARAMS (Nécessaire en Next.js 15)
+  const params = await props.params;
+  const children = props.children;
+
+  // À la racine, lang sera souvent undefined, on force "fr" par défaut
+  const lang = (params.lang as "fr" | "en") || "fr";
 
   return (
     <html lang={lang} className={`${playfair.variable} ${lato.variable}`}>
@@ -41,6 +44,7 @@ export default function RootLayout({ children, params }: LayoutProps) {
 
         <main>{children}</main>
 
+        {/* On passe la langue à la nav */}
         <BottomNav lang={lang} />
       </body>
     </html>
