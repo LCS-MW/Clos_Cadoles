@@ -1,18 +1,31 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+// Importe ton dictionnaire et ton type Locale ici
+import { dict, Locale } from "../lib/dictionaries";
 
-const links = [
-  { id: "entrees", label: "Entrées", href: "#entrees" },
-  { id: "plats", label: "Plats", href: "#plats" },
-  { id: "desserts", label: "Desserts", href: "#desserts" },
-];
+interface BottomNavProps {
+  lang: Locale;
+}
 
-export default function BottomNav() {
+export default function BottomNav({ lang }: BottomNavProps) {
   const navRef = useRef<HTMLElement>(null);
   const [activeTab, setActiveTab] = useState("entrees");
+
+  // On récupère les traductions
+  const t = dict[lang] || dict.fr;
+
+  // On déplace links ici pour utiliser les traductions 't'
+  const links = useMemo(
+    () => [
+      { id: "entrees", label: t.navEntrees || "Entrées", href: "#entrees" },
+      { id: "plats", label: t.navPlats || "Plats", href: "#plats" },
+      { id: "desserts", label: t.navDesserts || "Desserts", href: "#desserts" },
+    ],
+    [t],
+  );
 
   const isManualScrolling = useRef(false);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -59,12 +72,10 @@ export default function BottomNav() {
     };
 
     window.addEventListener("scroll", handleScroll);
-    // Petit délai pour laisser le temps au DOM de se stabiliser au chargement
     setTimeout(handleScroll, 100);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [links]); // Ajout de links en dépendance ici
 
-  // Recalcul de la position de la barre à chaque changement d'onglet ou resize
   useEffect(() => {
     const updateIndicator = () => {
       const currentTab = itemsRef.current[activeTab];
@@ -101,20 +112,12 @@ export default function BottomNav() {
         ref={navRef}
         className="pointer-events-auto relative bg-[#FDFBF7]/85 backdrop-blur-xl border border-stone-200/50 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-full px-1 flex items-center overflow-hidden"
       >
-        {/* BARRE DORÉE AMÉLIORÉE :
-          - h-[3px] : Un peu plus épaisse pour être visible
-          - bottom-[2px] : Décollée du bord bas pour l'élégance
-          - rounded-full : Bords arrondis
-          - bg-gold : Couleur pure (pas de transparence /80) pour plus de contraste
-        */}
         <div
           className="absolute bottom-0 h-[3px] bg-gold rounded-t-sm transition-all duration-500 cubic-bezier(0.23, 1, 0.32, 1)"
           style={{
             left: indicatorStyle.left,
             width: indicatorStyle.width,
             opacity: indicatorStyle.opacity,
-            // On peut ajouter un petit padding latéral si on veut que la barre soit moins large que le texte
-            // transform: "scaleX(0.6)",
           }}
         />
 
