@@ -1,7 +1,7 @@
 // frontend/app/components/BottomNav.tsx
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { dict, Locale } from "../lib/dictionaries";
@@ -12,11 +12,15 @@ export default function BottomNav({ lang }: { lang: Locale }) {
 
   const t = dict[lang] || dict.fr;
 
-  const links = [
-    { id: "entrees", label: t.navEntrees, href: "#entrees" },
-    { id: "plats", label: t.navPlats, href: "#plats" },
-    { id: "desserts", label: t.navDesserts, href: "#desserts" },
-  ];
+  // On utilise useMemo pour éviter que l'array ne change de référence à chaque render
+  const links = useMemo(
+    () => [
+      { id: "entrees", label: t.navEntrees, href: "#entrees" },
+      { id: "plats", label: t.navPlats, href: "#plats" },
+      { id: "desserts", label: t.navDesserts, href: "#desserts" },
+    ],
+    [t.navEntrees, t.navPlats, t.navDesserts],
+  );
 
   const isManualScrolling = useRef(false);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);

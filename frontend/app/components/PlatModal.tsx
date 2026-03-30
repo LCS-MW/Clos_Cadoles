@@ -7,7 +7,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Plat } from "../types/menu";
-import { dict, Locale } from "../lib/dictionaries";
+import { Locale } from "../lib/dictionaries";
 
 interface PlatModalProps {
   plat: Plat;
@@ -15,13 +15,13 @@ interface PlatModalProps {
   onClose: () => void;
 }
 
-export default function PlatModal({ plat, lang, onClose }: PlatModalProps) {
+export default function PlatModal({ plat, onClose }: PlatModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const t = dict[lang] || dict.fr;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     document.body.style.overflow = "hidden";
     return () => {
@@ -83,7 +83,6 @@ export default function PlatModal({ plat, lang, onClose }: PlatModalProps) {
       >
         {/* --- COLONNE IMAGES --- */}
         <div className="w-full md:w-1/2 p-3 md:p-6 bg-stone-100/30 flex flex-col gap-2 md:gap-4 shrink-0">
-          {/* Image 1 : Principale (Format panoramique 2/1 sur mobile, 4/3 sur desktop) */}
           {plat.image && (
             <div className="relative w-full aspect-[2/1] md:aspect-[4/3] bg-stone-200 overflow-hidden rounded-[1px]">
               <Image
@@ -96,7 +95,6 @@ export default function PlatModal({ plat, lang, onClose }: PlatModalProps) {
             </div>
           )}
 
-          {/* Grille asymétrique (Hauteur fortement réduite sur mobile : h-20 au lieu de h-28) */}
           {(plat.image2 || plat.image3) && (
             <div className="flex gap-2 md:gap-4 h-20 md:h-32">
               {plat.image2 && (
@@ -158,6 +156,7 @@ export default function PlatModal({ plat, lang, onClose }: PlatModalProps) {
           >
             Fermer
           </button>
+          {/* Le bouton primaire utilise la client pour signaler l'action prioritaire et guider l'utilisateur dans son parcours. Son rôle est de créer un point important immédiat afin de faciliter la compréhension de la tâche principale. */}
         </div>
       </div>
     </div>,

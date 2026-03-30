@@ -1,6 +1,20 @@
-// frontend/app/services/menu.ts
-
 import { Plat } from "../types/menu";
+
+interface BackendPlat {
+  id: number | string;
+  isVisible: boolean;
+  category: string;
+  nom: string;
+  prix: string;
+  description: string;
+  descriptionDetaillee?: string;
+  imageUrl?: string;
+  image2Url?: string;
+  image3Url?: string;
+  allergenes?: string[];
+  type?: string;
+  vues?: number;
+}
 
 const SERVER_URL =
   process.env.INTERNAL_API_URL || "http://host.docker.internal:8000";
@@ -31,7 +45,7 @@ export const getMenuFromApi = async (
   }
 
   const data = await res.json();
-  let rawPlats = [];
+  let rawPlats: BackendPlat[] = [];
 
   if (data["hydra:member"]) {
     rawPlats = data["hydra:member"];
@@ -44,8 +58,8 @@ export const getMenuFromApi = async (
   }
 
   return rawPlats
-    .filter((item: any) => item.isVisible === true)
-    .map((item: any) => ({
+    .filter((item: BackendPlat) => item.isVisible === true)
+    .map((item: BackendPlat) => ({
       id: item.id.toString(),
       category: mapCategory(item.category),
       nom: item.nom,
