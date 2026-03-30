@@ -1,44 +1,62 @@
 <?php
-
 namespace App\Controller\Admin;
 
 use App\Entity\Plat;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractDashboardController
 {
+    public function __construct(private EntityManagerInterface $entityManager)
+    {
+    }
+
     #[Route('/admin', name: 'admin')]
     public function index(): Response
     {
+        $plats = $this->entityManager->getRepository(Plat::class)->findBy([], ['vues' => 'DESC'], 5);
 
-        $adminUrlGenerator = $this->container->get(AdminUrlGenerator::class);
-        return $this->redirect($adminUrlGenerator->setController(PlatCrudController::class)->generateUrl());
+        $tousLesPlats = $this->entityManager->getRepository(Plat::class)->findAll();
+        $totalVues = 0;
+        foreach ($tousLesPlats as $p) {
+            $totalVues += $p->getVues();
+        }
+
+        return $this->render('admin/dashboard.html.twig', [
+            'plats' => $plats,
+            'totalVues' => $totalVues
+        ]);
     }
 
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Le Restaurant - Administration')
-            ->setFaviconPath('favicon.ico')
-            ->disableDarkMode()
-            ->setTranslationDomain('admin');
-    }
-
-    public function configureAssets(): Assets
-    {
-        // Assure-toi que le fichier backend/public/css/admin.css existe
-        return Assets::new()->addCssFile('css/admin.css');
+            ->setTitle('Le Restaurant - Administration');
     }
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkToDashboard('Accueil', 'fa fa-home');
-        yield MenuItem::linkToCrud('La Carte', 'fa fa-utensils', Plat::class);
+        yield MenuItem::linkToDashboard('Tableau de bord', 'fa fa-chart-line');
+        yield MenuItem::linkToCrud('Carte & Plats', 'fas fa-utensils', Plat::class);
+    }
+
+    #[Route('/admin/reset-stats', name: 'admin_reset_stats')]
+    public function resetStats(): Response
+    {
+        $plats = $this->entityManager->getRepository(Plat::class)->findAll();
+
+        foreach ($plats as $plat) {
+            $plat->setVues(0);
+        }
+
+        $this->entityManager->flush();
+
+        $this->addFlash('success', 'Toutes les statistiques ont été remises à zéro avec succès.');
+
+        return $this->redirectToRoute('admin');
     }
 }

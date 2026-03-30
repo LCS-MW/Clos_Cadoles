@@ -4,7 +4,11 @@ export interface Plat {
   nom: string;
   prix: string;
   description: string;
+  descriptionDetaillee?: string;
   image: string;
+  image2?: string;
+  image3?: string;
   allergenes: string[];
-  type?: "viande" | "poisson" | "vegetarien";
+  type: string;
+  vues?: number;
 }

@@ -1,11 +1,14 @@
+// frontend/app/components/Hero.tsx
 "use client";
 
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { dict, Locale } from "../lib/dictionaries";
 
-export default function Hero() {
+export default function Hero({ lang }: { lang: Locale }) {
   const containerRef = useRef(null);
+  const t = dict[lang] || dict.fr;
 
   useGSAP(
     () => {
@@ -36,17 +39,17 @@ export default function Hero() {
       className="h-[80vh] flex flex-col items-center justify-center text-center px-4"
     >
       <span className="hero-text text-gold uppercase tracking-[0.3em] text-xs md:text-sm font-bold mb-6">
-        Cuisine de Saison
+        {t.heroSub}
       </span>
 
       <h1 className="hero-text text-6xl md:text-8xl font-serif text-ink mb-6">
-        LE RESTAURANT
+        {t.heroTitle}
       </h1>
 
       <div className="hero-line w-24 h-[1px] bg-ink/30 mb-8"></div>
 
       <p className="hero-text text-subtle font-light text-lg md:text-xl max-w-lg italic">
-        "Une expérience culinaire où chaque plat raconte une histoire."
+        {t.heroQuote}
       </p>
     </section>
   );

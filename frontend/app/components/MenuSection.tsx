@@ -1,3 +1,4 @@
+// frontend/app/components/MenuSection.tsx
 "use client";
 
 import { useRef, useState } from "react";
@@ -6,6 +7,9 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plat } from "../types/menu";
+import { dict, Locale } from "../lib/dictionaries";
+import { trackPlatView } from "../services/menu";
+import PlatModal from "./PlatModal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,12 +33,29 @@ function WheatIcon({ className }: { className?: string }) {
   );
 }
 
-function MenuItem({ item }: { item: Plat }) {
+function MenuItem({
+  item,
+  lang,
+  onOpenModal,
+}: {
+  item: Plat;
+  lang: Locale;
+  onOpenModal: (plat: Plat) => void;
+}) {
   const [showAllergens, setShowAllergens] = useState(false);
+  const t = dict[lang] || dict.fr;
+
+  const handleImageClick = () => {
+    trackPlatView(item.id);
+    onOpenModal(item);
+  };
 
   return (
     <div className="menu-item group flex flex-col items-center text-center w-full">
-      <div className="relative w-full aspect-[4/5] overflow-hidden bg-stone-100 mb-6 rounded-[1px]">
+      <div
+        onClick={handleImageClick}
+        className="relative w-full aspect-[4/5] overflow-hidden bg-stone-100 mb-6 rounded-[1px] cursor-pointer"
+      >
         {item.image ? (
           <Image
             src={item.image}
@@ -45,6 +66,12 @@ function MenuItem({ item }: { item: Plat }) {
             unoptimized={true}
           />
         ) : null}
+
+        <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition-colors duration-500 flex items-center justify-center">
+          <span className="opacity-0 group-hover:opacity-100 text-white font-serif italic text-sm transition-opacity duration-500 bg-ink/40 px-4 py-2 rounded-full backdrop-blur-sm">
+            Découvrir
+          </span>
+        </div>
       </div>
       <h3 className="text-2xl font-serif text-ink mb-2 group-hover:text-gold transition-colors duration-500">
         {item.nom}
@@ -55,7 +82,7 @@ function MenuItem({ item }: { item: Plat }) {
         dangerouslySetInnerHTML={{ __html: item.description }}
       />
       <span className="text-lg font-medium text-ink mb-4 block font-serif">
-        {item.prix}
+        {item.prix} €
       </span>
       <div className="relative flex flex-col items-center">
         <button
@@ -64,7 +91,7 @@ function MenuItem({ item }: { item: Plat }) {
         >
           <WheatIcon className="w-4 h-4 text-stone-400 group-hover/btn:text-gold transition-colors" />
           <span className="text-[10px] uppercase tracking-[0.2em] text-stone-500 group-hover/btn:text-gold transition-colors flex items-center gap-1 font-semibold">
-            Allergènes
+            {t.allergens}{" "}
             <span className="text-gold text-xs ml-1">
               {showAllergens ? "−" : "+"}
             </span>
@@ -75,9 +102,16 @@ function MenuItem({ item }: { item: Plat }) {
         >
           <p className="text-xs text-stone-500 font-serif italic pt-1 pb-2 border-t border-stone-200/50 mt-1 min-w-[200px]">
             <span className="text-gold not-italic text-[10px] uppercase tracking-widest mr-2">
-              Contient :
+              {t.contains}
             </span>
-            {item.allergenes.join(", ")}
+            {item.allergenes
+              .map((code) => {
+                const translated = (t.allergensList as Record<string, string>)[
+                  code
+                ];
+                return translated || code;
+              })
+              .join(", ")}
           </p>
         </div>
       </div>
@@ -89,16 +123,20 @@ interface MenuSectionProps {
   title: string;
   items: Plat[];
   enableFilters?: boolean;
+  lang: Locale;
 }
 
 export default function MenuSection({
   title,
   items,
   enableFilters = false,
+  lang,
 }: MenuSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [selectedPlat, setSelectedPlat] = useState<Plat | null>(null);
+  const t = dict[lang] || dict.fr;
 
   const filteredItems = items.filter((item) => {
     if (filter === "all") return true;
@@ -108,11 +146,8 @@ export default function MenuSection({
   const handleFilterChange = (newFilter: string) => {
     if (newFilter === filter || isAnimating) return;
     if (!containerRef.current) return;
-
     setIsAnimating(true);
-
     const targets = containerRef.current.querySelectorAll(".menu-item");
-
     gsap.to(targets, {
       y: 10,
       opacity: 0,
@@ -128,17 +163,11 @@ export default function MenuSection({
 
   useGSAP(
     () => {
-      // On s'assure qu'il y a des éléments à animer
       if (!containerRef.current) return;
-
       gsap.killTweensOf(".menu-item");
-
       gsap.fromTo(
         ".menu-item",
-        {
-          y: 20,
-          opacity: 0,
-        },
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
@@ -153,10 +182,10 @@ export default function MenuSection({
   );
 
   const filters = [
-    { key: "all", label: "Tout" },
-    { key: "viande", label: "Viandes" },
-    { key: "poisson", label: "Poissons" },
-    { key: "vegetarien", label: "Végétal" },
+    { key: "all", label: t.all },
+    { key: "viande", label: t.meat },
+    { key: "poisson", label: t.fish },
+    { key: "vegetarien", label: t.veg },
   ];
 
   return (
@@ -169,17 +198,13 @@ export default function MenuSection({
           {title}
         </h2>
         <div className="w-12 h-[1px] bg-gold mx-auto opacity-60 mb-8"></div>
-
         {enableFilters && (
           <div className="flex flex-wrap justify-center gap-6 mb-10">
             {filters.map((f) => (
               <button
                 key={f.key}
                 onClick={() => handleFilterChange(f.key)}
-                className={`
-                  cursor-pointer text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 pb-1 border-b-2
-                  ${filter === f.key ? "text-ink border-gold" : "text-stone-400 border-transparent hover:text-stone-600 hover:border-stone-200"}
-                `}
+                className={`cursor-pointer text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 pb-1 border-b-2 ${filter === f.key ? "text-ink border-gold" : "text-stone-400 border-transparent hover:text-stone-600 hover:border-stone-200"}`}
               >
                 {f.label}
               </button>
@@ -187,17 +212,28 @@ export default function MenuSection({
           </div>
         )}
       </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
         {filteredItems.map((item) => (
-          <MenuItem key={item.id} item={item} />
+          <MenuItem
+            key={item.id}
+            item={item}
+            lang={lang}
+            onOpenModal={setSelectedPlat}
+          />
         ))}
       </div>
-
       {filteredItems.length === 0 && !isAnimating && (
         <div className="text-center py-20 text-stone-400 italic font-serif opacity-60">
-          Aucune sélection disponible.
+          {t.empty}
         </div>
+      )}
+
+      {selectedPlat && (
+        <PlatModal
+          plat={selectedPlat}
+          lang={lang}
+          onClose={() => setSelectedPlat(null)}
+        />
       )}
     </section>
   );

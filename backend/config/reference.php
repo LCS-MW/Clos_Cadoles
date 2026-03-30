@@ -1844,6 +1844,16 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ...<mixed>
  *     },
  * }
+ * @psalm-type A2lixAutoFormConfig = array{
+ *     excluded_fields?: list<scalar|Param|null>,
+ * }
+ * @psalm-type A2lixTranslationFormConfig = array{
+ *     locale_provider?: scalar|Param|null, // Set your own LocaleProvider service identifier if required // Default: "default"
+ *     default_locale?: scalar|Param|null, // Set your own default locale if different from the SymfonyFramework locale. eg: en // Default: null
+ *     locales?: list<scalar|Param|null>,
+ *     required_locales?: list<scalar|Param|null>,
+ *     templating?: scalar|Param|null, // Set your own template path if required // Default: "@A2lixTranslationForm/bootstrap_4_layout.html.twig"
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1861,6 +1871,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     vich_uploader?: VichUploaderConfig,
  *     nelmio_cors?: NelmioCorsConfig,
  *     api_platform?: ApiPlatformConfig,
+ *     a2lix_auto_form?: A2lixAutoFormConfig,
+ *     a2lix_translation_form?: A2lixTranslationFormConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1881,6 +1893,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         vich_uploader?: VichUploaderConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         a2lix_auto_form?: A2lixAutoFormConfig,
+ *         a2lix_translation_form?: A2lixTranslationFormConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1899,6 +1913,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         vich_uploader?: VichUploaderConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         a2lix_auto_form?: A2lixAutoFormConfig,
+ *         a2lix_translation_form?: A2lixTranslationFormConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1918,6 +1934,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         vich_uploader?: VichUploaderConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         a2lix_auto_form?: A2lixAutoFormConfig,
+ *         a2lix_translation_form?: A2lixTranslationFormConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

@@ -1,0 +1,174 @@
+{# templates/admin/dashboard.html.twig #}
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}
+    <span style="font-family: Georgia, serif; color: #1a202c;">Analyse des consultations</span>
+{% endblock %}
+
+{% block content %}
+    <style>
+        /* --- STRUCTURE DE BASE --- */
+        .dashboard-container {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 1200px;
+        }
+        
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .bento-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid #edf2f7;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bento-header {
+            font-family: Georgia, serif;
+            font-size: 1.25rem;
+            color: #2d3748;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 1rem;
+        }
+        
+        .bento-header i { color: #d4af37; font-size: 1.1rem; }
+
+        /* --- CARTE 1 : TOTAL --- */
+        .card-total {
+            background: #1a202c;
+            color: #ffffff;
+            grid-column: 1 / -1;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            border: none;
+        }
+        .card-total .bento-header { color: #a0aec0; font-family: system-ui; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; margin-bottom: 0.5rem; border: none; padding: 0; }
+        .card-total .bento-header i { color: #a0aec0; }
+        .stat-huge { font-family: Georgia, serif; font-size: 4rem; color: #ffffff; line-height: 1; }
+        .stat-label { font-size: 1.1rem; font-weight: 300; color: #a0aec0; font-family: Georgia, serif; font-style: italic; margin-left: 0.5rem; }
+
+        /* --- CARTE 2 : CLASSEMENT --- */
+        .plat-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #f7fafc; }
+        .plat-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .plat-rank { width: 35px; font-weight: 700; color: #cbd5e0; font-size: 0.9rem; }
+        .plat-name { flex: 1; font-weight: 500; color: #2d3748; font-size: 1rem; }
+        .plat-views { background: #fdfbf7; color: #4a5568; padding: 0.3rem 0.8rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600; border: 1px solid #edf2f7; display: flex; align-items: center; gap: 6px; }
+
+        .podium-1 .plat-rank { color: #d4af37; font-size: 1.1rem; }
+        .podium-2 .plat-rank { color: #a0aec0; }
+        .podium-3 .plat-rank { color: #c05d22; }
+        .podium-1 .plat-name { font-weight: 700; font-family: Georgia, serif; font-size: 1.1rem; color: #1a202c; }
+
+        /* --- CARTE 3 : GRAPHIQUE HORIZONTAL (UX Opti) --- */
+        .h-bar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .h-bar-row:last-child { margin-bottom: 0; }
+        .h-bar-label { width: 140px; font-size: 0.85rem; color: #4a5568; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+        .h-bar-track { flex: 1; height: 8px; background: #edf2f7; border-radius: 4px; overflow: hidden; }
+        .h-bar-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.25, 1, 0.5, 1); }
+        .h-bar-value { width: 30px; text-align: right; font-size: 0.85rem; font-weight: 700; color: #2d3748; }
+
+        /* --- ACTIONS --- */
+        .dashboard-actions {
+            margin-top: 2.5rem;
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .btn-danger-outline {
+            background: transparent;
+            color: #e53e3e;
+            border: 1px solid #feb2b2;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-danger-outline:hover {
+            background: #fff5f5;
+            border-color: #e53e3e;
+            color: #c53030;
+        }
+    </style>
+
+    <div class="dashboard-container">
+        <div class="bento-grid">
+            
+            {# CARTE 1 : TOTAL #}
+            <div class="bento-card card-total">
+                <div>
+                    <div class="bento-header"><i class="fa-solid fa-chart-line"></i> Trafic Global de la Carte</div>
+                    <div class="stat-huge">
+                        {{ totalVues }} <span class="stat-label">vues cumulées</span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-utensils fa-4x" style="color: rgba(255,255,255,0.05);"></i>
+            </div>
+
+            {# CARTE 2 : CLASSEMENT #}
+            <div class="bento-card">
+                <div class="bento-header"><i class="fa-solid fa-award"></i> Plats les plus consultés</div>
+                <div>
+                    {% for plat in plats %}
+                        <div class="plat-row {% if loop.index == 1 %}podium-1{% elseif loop.index == 2 %}podium-2{% elseif loop.index == 3 %}podium-3{% endif %}">
+                            <div class="plat-rank">#{{ loop.index }}</div>
+                            <div class="plat-name">{{ plat.nom }}</div>
+                            <div class="plat-views">{{ plat.vues }} <i class="fa-regular fa-eye"></i></div>
+                        </div>
+                    {% else %}
+                        <p style="color: #a0aec0; font-style: italic; font-family: Georgia, serif;">Aucune donnée récoltée pour le moment.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# CARTE 3 : GRAPHIQUE HORIZONTAL #}
+            <div class="bento-card">
+                <div class="bento-header"><i class="fa-solid fa-bars-staggered"></i> Répartition de l'intérêt</div>
+                <div>
+                    {% set maxVues = plats|length > 0 ? plats[0].vues : 1 %}
+                    {% set maxVues = maxVues > 0 ? maxVues : 1 %}
+                    
+                    {% for plat in plats %}
+                        {% set width = (plat.vues / maxVues) * 100 %}
+                        <div class="h-bar-row">
+                            <div class="h-bar-label" title="{{ plat.nom }}">{{ plat.nom }}</div>
+                            <div class="h-bar-track">
+                                <div class="h-bar-fill" style="width: {{ width }}%; background: {% if loop.index == 1 %}#d4af37{% else %}#2d3748{% endif %};"></div>
+                            </div>
+                            <div class="h-bar-value">{{ plat.vues }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        </div>
+
+        {# ZONE D'ACTION SÉPARÉE DE LA GRILLE #}
+        <div class="dashboard-actions">
+            <a href="{{ path('admin_reset_stats') }}" 
+               onclick="return confirm('Êtes-vous sûr de vouloir remettre toutes les statistiques à zéro ? Cette action est définitive et effacera tout l\'historique des clics.');" 
+               class="btn-danger-outline">
+                <i class="fa-solid fa-rotate-left"></i> Réinitialiser les statistiques
+            </a>
+        </div>
+    </div>
+{% endblock %}

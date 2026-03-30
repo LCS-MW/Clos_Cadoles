@@ -14,22 +14,22 @@ security:
         dev:
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
+
         main:
             lazy: true
             provider: app_user_provider
 
-            # On revient au système de base de Symfony (plus stable pour l'instant)
             form_login:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
+                default_target_path: /admin
+                always_use_default_target_path: true
 
             logout:
                 path: app_logout
 
     access_control:
-        # On ouvre l'API pour que Next.js puisse lire les plats sans bloquer
         - { path: ^/api, roles: PUBLIC_ACCESS }
 
-        # On garde l'admin sécurisé
         - { path: ^/admin, roles: ROLE_ADMIN }

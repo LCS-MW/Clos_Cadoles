@@ -1,0 +1,4 @@
+a2lix_translation_form:
+    locales: ["fr", "en"]
+    default_locale: "fr"
+    required_locales: ["fr"]

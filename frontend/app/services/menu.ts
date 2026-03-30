@@ -1,3 +1,5 @@
+// frontend/app/services/menu.ts
+
 import { Plat } from "../types/menu";
 
 const SERVER_URL =
@@ -13,52 +15,67 @@ const mapCategory = (backendCat: string): string => {
   return backendCat.charAt(0).toUpperCase() + backendCat.slice(1);
 };
 
-export const getMenuFromApi = async (): Promise<Plat[]> => {
-  console.log(`🔌 Connexion API via : ${SERVER_URL}/api/plats`);
+export const getMenuFromApi = async (
+  locale: string = "fr",
+): Promise<Plat[]> => {
+  const res = await fetch(`${SERVER_URL}/api/plats`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/ld+json",
+      "Accept-Language": locale,
+    },
+  });
 
+  if (!res.ok) {
+    return [];
+  }
+
+  const data = await res.json();
+  let rawPlats = [];
+
+  if (data["hydra:member"]) {
+    rawPlats = data["hydra:member"];
+  } else if (data.member) {
+    rawPlats = data.member;
+  } else if (Array.isArray(data)) {
+    rawPlats = data;
+  } else {
+    return [];
+  }
+
+  return rawPlats
+    .filter((item: any) => item.isVisible === true)
+    .map((item: any) => ({
+      id: item.id.toString(),
+      category: mapCategory(item.category),
+      nom: item.nom,
+      prix: item.prix,
+      description: item.description,
+      descriptionDetaillee: item.descriptionDetaillee || item.description,
+      image: item.imageUrl ? `${PUBLIC_URL}${item.imageUrl}` : "",
+      image2: item.image2Url ? `${PUBLIC_URL}${item.image2Url}` : "",
+      image3: item.image3Url ? `${PUBLIC_URL}${item.image3Url}` : "",
+      allergenes: item.allergenes || [],
+      type: item.type || "all",
+      vues: item.vues || 0,
+    }));
+};
+
+export const trackPlatView = async (id: string) => {
   try {
-    const res = await fetch(`${SERVER_URL}/api/plats`, {
-      cache: "no-store",
-      headers: { Accept: "application/ld+json" },
+    const numericId = id.toString().replace(/\D/g, "");
+
+    const response = await fetch(`${PUBLIC_URL}/api/plats/${numericId}/view`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+      },
     });
 
-    if (!res.ok) {
-      console.error(`❌ Erreur HTTP ${res.status}`);
-      return [];
+    if (!response.ok) {
+      console.error(`Erreur Tracking - Statut: ${response.status}`);
     }
-
-    const data = await res.json();
-    let rawPlats = [];
-
-    // --- DÉTECTION DU FORMAT ---
-    if (data["hydra:member"]) {
-      rawPlats = data["hydra:member"];
-    } else if (data.member) {
-      console.log("✅ Format détecté : JSON-LD ('member')");
-      rawPlats = data.member;
-    } else if (Array.isArray(data)) {
-      rawPlats = data;
-    } else {
-      console.error("⚠️ Format JSON inconnu. Clés reçues :", Object.keys(data));
-      return [];
-    }
-
-    // --- FILTRAGE ET MAPPING ---
-    return rawPlats
-      .filter((item: any) => item.isVisible === true)
-      .map((item: any) => ({
-        id: item.id.toString(),
-        category: mapCategory(item.category),
-        nom: item.nom,
-        prix: item.prix,
-        description: item.description,
-
-        image: item.imageUrl ? `${PUBLIC_URL}${item.imageUrl}` : "",
-        allergenes: item.allergenes || [],
-        type: item.type || "all",
-      }));
   } catch (error) {
-    console.error("❌ Erreur connexion API:", error);
-    return [];
+    console.error("Erreur réseau lors du tracking :", error);
   }
 };
