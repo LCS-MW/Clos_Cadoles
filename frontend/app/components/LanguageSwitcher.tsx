@@ -1,15 +1,15 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useRef, Suspense } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-export default function LanguageSwitcher() {
+function LanguageSwitcherInner() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const currentLang = searchParams.get("lang") || "fr";
 
@@ -57,5 +57,17 @@ export default function LanguageSwitcher() {
         </button>
       ))}
     </div>
+  );
+}
+
+export default function LanguageSwitcher() {
+  return (
+    <Suspense
+      fallback={
+        <div className="absolute top-8 right-6 h-6 w-12 bg-transparent" />
+      }
+    >
+      <LanguageSwitcherInner />
+    </Suspense>
   );
 }
